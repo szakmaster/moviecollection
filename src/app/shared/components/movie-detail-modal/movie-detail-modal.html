@@ -1,0 +1,133 @@
+@if (activeMovie(); as movie) {
+  <div
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="movie.title + ' details'"
+    (click)="onBackdropClick($event)"
+  >
+    <div class="modal-dialog">
+      <button type="button" class="close-btn" aria-label="Close modal" (click)="modal.close()">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+
+      <div class="hero">
+        @if (backdropUrl(); as bg) {
+          <img class="hero-bg" [src]="bg" [alt]="movie.title + ' backdrop'" />
+        }
+        <div class="hero-scrim"></div>
+      </div>
+
+      <div class="modal-content">
+        <div class="poster-col">
+          <img class="poster-img" [src]="posterUrl()" [alt]="movie.title + ' poster'" (error)="onPosterError($event)" />
+        </div>
+
+        <div class="info-col">
+          <h2 class="movie-title">{{ movie.title }}</h2>
+          @if (detail()?.tagline) {
+            <p class="tagline">{{ detail()?.tagline }}</p>
+          }
+
+          <div class="meta-row">
+            <span class="meta-pill rating">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.5l2.9 6.08 6.6.86-4.82 4.62 1.2 6.54L12 17.42 6.12 20.6l1.2-6.54-4.82-4.62 6.6-.86L12 2.5z" />
+              </svg>
+              {{ rating() }}
+            </span>
+            <span class="meta-pill">{{ year() }}</span>
+            @if (runtime(); as rt) {
+              <span class="meta-pill">{{ rt }}</span>
+            }
+            @if (detail()?.status; as status) {
+              <span class="meta-pill subtle">{{ status }}</span>
+            }
+          </div>
+
+          @if (movie.genres.length > 0) {
+            <div class="genres-row">
+              @for (genre of movie.genres; track genre) {
+                <span class="genre-chip">{{ genre }}</span>
+              }
+            </div>
+          }
+
+          <div class="action-row">
+            <button
+              type="button"
+              class="btn btn-collection"
+              [class.active]="inCollection()"
+              [attr.aria-pressed]="inCollection()"
+              (click)="toggleCollection()"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" [attr.fill]="inCollection() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4-7 4V4.5a1 1 0 0 1 1-1z" />
+              </svg>
+              {{ inCollection() ? 'In Collection' : 'Add to Collection' }}
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-favorite"
+              [class.active]="isFavorite()"
+              [attr.aria-pressed]="isFavorite()"
+              (click)="toggleFavorite()"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" [attr.fill]="isFavorite() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20.5s-7.5-4.8-9.3-9.3C1.4 8 3.5 4.8 6.8 4.8c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 3.3 0 5.4 3.2 4.1 6.4-1.8 4.5-9.3 9.3-9.3 9.3z" />
+              </svg>
+              {{ isFavorite() ? 'Favorited' : 'Add to Favorites' }}
+            </button>
+
+            @if (detail()?.trailerKey; as key) {
+              <a
+                class="btn"
+                [href]="'https://www.youtube.com/watch?v=' + key"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.5v13l11-6.5L8 5.5z" />
+                </svg>
+                Trailer
+              </a>
+            }
+          </div>
+
+          <section class="section">
+            <h4>Overview</h4>
+            <p class="overview">{{ movie.overview || 'No overview available for this movie.' }}</p>
+          </section>
+
+          @if (loadingDetail()) {
+            <p class="status-note">Loading cast and trailer...</p>
+          } @else if (detailError()) {
+            <p class="status-note">{{ detailError() }}</p>
+          } @else if (detail()?.cast?.length) {
+            <section class="section">
+              <h4>Top Cast</h4>
+              <div class="cast-grid">
+                @for (member of detail()!.cast; track member.id) {
+                  <div class="cast-item">
+                    @if (profileUrl(member.profilePath); as pic) {
+                      <img [src]="pic" [alt]="member.name" loading="lazy" />
+                    } @else {
+                      <div class="cast-placeholder">{{ member.name.slice(0, 1) }}</div>
+                    }
+                    <div class="cast-meta">
+                      <span class="cast-name">{{ member.name }}</span>
+                      <span class="cast-role">{{ member.character }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

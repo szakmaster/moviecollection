@@ -1,0 +1,62 @@
+<article class="movie-card" (click)="onCardClick()" (keydown.enter)="onCardClick()" tabindex="0" role="button" [attr.aria-label]="'View details for ' + movie().title">
+  <div class="poster-wrap">
+    <img
+      [src]="posterUrl()"
+      [alt]="movie().title + ' poster'"
+      loading="lazy"
+      (error)="onImageError($event)"
+    />
+
+    <div class="top-overlay">
+      <span class="rating-pill" [class.unrated]="!hasRating()">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">
+          <path d="M12 2.5l2.9 6.08 6.6.86-4.82 4.62 1.2 6.54L12 17.42 6.12 20.6l1.2-6.54-4.82-4.62 6.6-.86L12 2.5z" />
+        </svg>
+        {{ rating() }}
+      </span>
+
+      <div class="quick-actions" [class.has-active]="inCollection() || isFavorite()">
+        <button
+          type="button"
+          class="icon-btn collection-btn"
+          [class.active]="inCollection()"
+          [attr.aria-pressed]="inCollection()"
+          [attr.aria-label]="inCollection() ? 'Remove ' + movie().title + ' from Collection' : 'Add ' + movie().title + ' to Collection'"
+          [title]="inCollection() ? 'In Collection' : 'Add to Collection'"
+          (click)="onCollectionClick($event)"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" [attr.fill]="inCollection() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4-7 4V4.5a1 1 0 0 1 1-1z" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn favorite-btn"
+          [class.active]="isFavorite()"
+          [attr.aria-pressed]="isFavorite()"
+          [attr.aria-label]="isFavorite() ? 'Remove ' + movie().title + ' from Favorites' : 'Add ' + movie().title + ' to Favorites'"
+          [title]="isFavorite() ? 'In Favorites' : 'Add to Favorites'"
+          (click)="onFavoriteClick($event)"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" [attr.fill]="isFavorite() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20.5s-7.5-4.8-9.3-9.3C1.4 8 3.5 4.8 6.8 4.8c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 3.3 0 5.4 3.2 4.1 6.4-1.8 4.5-9.3 9.3-9.3 9.3z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="bottom-gradient" aria-hidden="true"></div>
+  </div>
+
+  <div class="card-body">
+    <h3 class="card-title" [title]="movie().title">{{ movie().title }}</h3>
+    <div class="card-meta">
+      <span>{{ year() }}</span>
+      @if (movie().genres.length > 0) {
+        <span class="dot" aria-hidden="true">·</span>
+        <span class="genre-label">{{ movie().genres[0] }}</span>
+      }
+    </div>
+  </div>
+</article>

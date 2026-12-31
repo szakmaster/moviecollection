@@ -1,0 +1,56 @@
+<section class="page-shell">
+  <header class="library-header">
+    <div>
+      <h1>My Collection <span class="count-pill">{{ library.collectionCount() }}</span></h1>
+      <p class="subtitle">Movies saved to your personal SQLite collection.</p>
+    </div>
+
+    @if (library.collectionCount() > 0) {
+      <div class="library-controls">
+        <label class="sr-only" for="collection-filter">Filter collection</label>
+        <input
+          id="collection-filter"
+          class="filter-input"
+          type="search"
+          placeholder="Filter by title or genre..."
+          [value]="filterText()"
+          (input)="onFilterInput($event)"
+        />
+        <label class="sr-only" for="collection-sort">Sort collection</label>
+        <select id="collection-sort" class="sort-select" [value]="sortBy()" (change)="onSortChange($event)">
+          <option value="recent">Recently Added</option>
+          <option value="title">Title (A–Z)</option>
+          <option value="rating">Highest Rated</option>
+          <option value="year">Newest Release</option>
+        </select>
+      </div>
+    }
+  </header>
+
+  @if (library.collectionCount() === 0) {
+    <app-empty-state
+      title="Your collection is empty"
+      message="Browse movies on Home and click the bookmark icon on any tile to add it to your collection."
+      actionLabel="Browse Movies"
+      actionRoute="/"
+    />
+  } @else if (filteredMovies().length === 0) {
+    <app-empty-state
+      title="No matching movies"
+      message="No movies in your collection match your current filter."
+    />
+  } @else {
+    <div class="movie-grid">
+      @for (movie of filteredMovies(); track movie.tmdbId) {
+        <app-movie-card
+          [movie]="movie"
+          [inCollection]="library.isInCollection(movie.tmdbId)"
+          [isFavorite]="library.isFavorite(movie.tmdbId)"
+          (openDetail)="openMovie($event)"
+          (toggleCollection)="onToggleCollection($event)"
+          (toggleFavorite)="onToggleFavorite($event)"
+        />
+      }
+    </div>
+  }
+</section>

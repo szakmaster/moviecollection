@@ -1,0 +1,56 @@
+<section class="page-shell">
+  <header class="library-header">
+    <div>
+      <h1>Favorites <span class="count-pill fav">{{ library.favoritesCount() }}</span></h1>
+      <p class="subtitle">Your top-loved movies, persisted independently from Collection.</p>
+    </div>
+
+    @if (library.favoritesCount() > 0) {
+      <div class="library-controls">
+        <label class="sr-only" for="favorites-filter">Filter favorites</label>
+        <input
+          id="favorites-filter"
+          class="filter-input"
+          type="search"
+          placeholder="Filter by title or genre..."
+          [value]="filterText()"
+          (input)="onFilterInput($event)"
+        />
+        <label class="sr-only" for="favorites-sort">Sort favorites</label>
+        <select id="favorites-sort" class="sort-select" [value]="sortBy()" (change)="onSortChange($event)">
+          <option value="recent">Recently Added</option>
+          <option value="title">Title (A–Z)</option>
+          <option value="rating">Highest Rated</option>
+          <option value="year">Newest Release</option>
+        </select>
+      </div>
+    }
+  </header>
+
+  @if (library.favoritesCount() === 0) {
+    <app-empty-state
+      title="No favorites yet"
+      message="Tap the heart icon on any movie tile to save your favorite films here."
+      actionLabel="Browse Movies"
+      actionRoute="/"
+    />
+  } @else if (filteredMovies().length === 0) {
+    <app-empty-state
+      title="No matching favorites"
+      message="No movies in your favorites match your current filter."
+    />
+  } @else {
+    <div class="movie-grid">
+      @for (movie of filteredMovies(); track movie.tmdbId) {
+        <app-movie-card
+          [movie]="movie"
+          [inCollection]="library.isInCollection(movie.tmdbId)"
+          [isFavorite]="library.isFavorite(movie.tmdbId)"
+          (openDetail)="openMovie($event)"
+          (toggleCollection)="onToggleCollection($event)"
+          (toggleFavorite)="onToggleFavorite($event)"
+        />
+      }
+    </div>
+  }
+</section>
